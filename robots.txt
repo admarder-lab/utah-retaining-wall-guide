@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://utah-retaining-wall-guide.pages.dev/sitemap.xml
