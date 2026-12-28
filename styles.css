@@ -84,3 +84,70 @@ summary{font-family:Fraunces,Georgia,serif;font-size:21px;cursor:pointer}
 :focus-visible{outline:3px solid var(--butter);outline-offset:3px;border-radius:6px}
 input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--butter);outline-offset:1px;border-color:var(--ink)}
 @media(max-width:640px){.form-grid{grid-template-columns:1fr}.card{padding:28px 22px}}
+
+/* ===== Design pass Dec 28 2026: price cards, sticky CTA, related guides ===== */
+:root{--shadow:0 24px 50px rgba(35,33,28,.10);--shadow-sm:0 10px 30px rgba(35,33,28,.07)}
+body{font-size:17.5px}
+.hero{padding:88px 0 24px}
+.hero h1{font-size:clamp(42px,6.4vw,76px)}
+.prose{padding:40px 28px 8px}
+.prose h2{font-size:clamp(30px,4vw,40px);margin:64px 0 18px}
+.prose h2:first-child{margin-top:24px}
+.prose p{margin:0 0 18px}
+.section-head{max-width:760px;margin:0 auto;padding:72px 28px 0}
+.section-head h2{font-size:clamp(30px,4vw,40px);margin:0 0 12px}
+.section-head p{color:var(--muted);margin:0}
+.price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:1120px;margin:36px auto 0;padding:0 28px}
+.price-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:38px 34px;box-shadow:var(--shadow-sm);transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s;display:flex;flex-direction:column}
+.price-card:hover{transform:translateY(-6px);box-shadow:var(--shadow)}
+.price-card.featured{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+.price-card.featured p,.price-card.featured .price-note{color:#CFC9B8}
+.price-card .kicker{margin-bottom:14px}
+.price-card h3{font-size:26px;margin:0 0 6px}
+.price-big{font-family:Fraunces,Georgia,serif;font-size:clamp(38px,4.4vw,52px);line-height:1.02;margin:14px 0 4px;letter-spacing:-.01em}
+.price-big small{font-size:17px;color:var(--muted);font-family:Inter,sans-serif}
+.price-card.featured .price-big small{color:#CFC9B8}
+.price-typical{display:inline-block;background:var(--butter-soft);border:1px solid #F0DFA4;color:var(--ink);border-radius:999px;padding:4px 14px;font-size:13.5px;font-weight:600;margin:12px 0 16px;align-self:flex-start}
+.price-card p{color:var(--muted);margin:0;font-size:16px}
+.size-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;max-width:1120px;margin:36px auto 0;padding:0 28px}
+.size-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:34px;box-shadow:var(--shadow-sm)}
+.size-card .dims{font-family:Fraunces,Georgia,serif;font-size:30px;margin:0 0 2px}
+.size-card .area{color:var(--muted);font-size:14px;margin:0 0 20px}
+.size-row{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid var(--line);font-size:16px}
+.size-row b{font-weight:600;white-space:nowrap}
+.size-row span{color:var(--muted)}
+.driver-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:1120px;margin:36px auto 0;padding:0 28px}
+.driver{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:30px}
+.driver h3{font-size:22px;margin:0 0 10px}
+.driver p{color:var(--muted);margin:0;font-size:15.5px}
+.flag-card{max-width:1120px;margin:36px auto 0;padding:0 28px}
+.flag-inner{background:var(--sage-soft);border:1px solid #D3DCC2;border-radius:var(--radius);padding:42px}
+.flag-inner h2{font-size:clamp(28px,3.6vw,36px);margin:0 0 18px}
+.flag-inner ul{margin:0;padding-left:22px;color:#444136}
+.flag-inner li{margin:0 0 10px}
+.source-note{max-width:760px;margin:22px auto 0;padding:0 28px}
+.cta-band{max-width:1120px;margin:80px auto 0;padding:0 28px}
+.cta-band-inner{background:var(--ink);color:var(--cream);border-radius:36px;padding:64px 40px;text-align:center}
+.cta-band-inner h2{font-size:clamp(32px,4.6vw,52px);margin:0 0 14px;color:var(--cream)}
+.cta-band-inner p{color:#CFC9B8;margin:0 auto 30px;max-width:48ch}
+.related{max-width:1120px;margin:88px auto 0;padding:0 28px}
+.related h2{font-size:clamp(28px,3.6vw,38px);margin:0 0 28px;text-align:center}
+.related-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.related-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:32px;text-decoration:none;transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s;display:block}
+.related-card:hover{transform:translateY(-6px);box-shadow:var(--shadow)}
+.related-card h3{font-size:24px;margin:0 0 10px}
+.related-card p{color:var(--muted);margin:0 0 16px;font-size:15.5px}
+.related-card .go{font-weight:600;border-bottom:2px solid var(--butter)}
+.trust-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;max-width:1120px;margin:64px auto 0;padding:0 28px}
+.trust-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:36px}
+.trust-card h2,.trust-card h3{font-size:26px;margin:0 0 14px}
+.trust-card p,.trust-card li{color:#444136;font-size:16px}
+.trust-card ol,.trust-card ul{padding-left:22px;margin:0}
+.trust-card li{margin-bottom:10px}
+.sticky-cta{position:fixed;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;display:none;gap:10px;background:rgba(35,33,28,.94);backdrop-filter:blur(14px);border-radius:999px;padding:8px;box-shadow:0 18px 44px rgba(35,33,28,.32)}
+.sticky-cta a{flex:1;text-align:center;text-decoration:none;border-radius:999px;padding:14px 10px;font-size:15.5px;font-weight:600;min-height:48px;display:flex;align-items:center;justify-content:center}
+.sticky-cta .sc-price{background:var(--butter);color:var(--ink)}
+.sticky-cta .sc-quote{color:var(--cream)}
+@media(max-width:960px){.price-grid,.driver-grid,.related-grid{grid-template-columns:1fr}.size-grid,.trust-grid{grid-template-columns:1fr}.price-card,.size-card{padding:30px 26px}.flag-inner{padding:32px 26px}.cta-band-inner{padding:48px 26px}}
+@media(max-width:860px){.sticky-cta{display:flex}body{padding-bottom:92px}.hero{padding:56px 0 16px}.hero-photo img{height:min(52vh,440px);border-radius:26px}.prose table{font-size:14.5px}.prose th,.prose td{padding:11px 10px}}
+@media(prefers-reduced-motion:reduce){.price-card,.related-card{transition:none}}
