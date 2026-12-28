@@ -63,6 +63,7 @@
 
   var form = document.getElementById("quote-form");
   if (form) {
+    var formStartedAt = Date.now();
     // Attribution: capture UTMs/source once per session, populate hidden fields.
     try {
       var params = new URLSearchParams(window.location.search);
@@ -86,6 +87,7 @@
       var phone = form.elements["phone"].value.replace(/\D/g, "");
       var email = form.elements["email"].value.trim();
       var city = form.elements["city"].value.trim();
+      var zip = form.elements["zip"] ? form.elements["zip"].value.trim() : "";
       var lengthRaw = form.elements["length"].value.trim();
       var heightRaw = form.elements["height"].value.trim();
       var length = parseFloat(lengthRaw), height = parseFloat(heightRaw);
@@ -96,11 +98,15 @@
       var problems = [];
       if (honeypot || botcheck) { e.preventDefault(); return; } // silent spam drop
       if (!name) problems.push("your name");
-      var phoneOk = (phone.length === 10 || (phone.length === 11 && phone.charAt(0) === "1")) &&
-        !/^(\d)\1+$/.test(phone.length === 11 ? phone.slice(1) : phone);
+      var phone10 = phone.length === 11 && phone.charAt(0) === "1" ? phone.slice(1) : phone;
+      var phoneOk = phone10.length === 10 && !/^(\d)\1+$/.test(phone10) &&
+        phone10.slice(3, 6) !== "555" && phone10 !== "1234567890" && phone10 !== "0123456789";
       if (!phoneOk) problems.push("a valid 10-digit phone number");
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) problems.push("a valid email address");
       if (!city) problems.push("your city");
+      if (!/^\d{5}(-\d{4})?$/.test(zip)) problems.push("a valid ZIP code");
+      if (form.elements["preferred_contact"] && !form.elements["preferred_contact"].value) problems.push("how you prefer to be contacted");
+      if (form.elements["property_owner"] && !form.elements["property_owner"].value) problems.push("whether you own the property");
       if (lengthRaw && !(length >= 1 && length <= 1000)) problems.push("a wall length between 1 and 1,000 ft");
       if (heightRaw && !(height >= 1 && height <= 20)) problems.push("a wall height between 1 and 20 ft");
       if (!description && !(lengthRaw && heightRaw)) problems.push("a short project description, or your wall length and height");
@@ -110,8 +116,19 @@
       if (problems.length) {
         e.preventDefault();
         err.textContent = "Please add: " + problems.join(", ") + ". If the form fails to send, please try again.";
+        var firstBad = form.querySelector(":invalid") || form.querySelector("[required]");
+        form.querySelectorAll("[aria-invalid]").forEach(function (el) { el.removeAttribute("aria-invalid"); });
+        if (firstBad) { firstBad.setAttribute("aria-invalid", "true"); firstBad.focus(); }
         return;
       }
+      // Consent/lead proof + dedupe keys for the lead log.
+      try {
+        if (form.elements["lead_id"]) form.elements["lead_id"].value =
+          (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "lead-" + Date.now();
+        if (form.elements["submitted_at"]) form.elements["submitted_at"].value = new Date().toISOString();
+        if (form.elements["seconds_to_complete"]) form.elements["seconds_to_complete"].value =
+          String(Math.round((Date.now() - formStartedAt) / 1000));
+      } catch (err2) {}
       err.textContent = "";
       var btn = form.querySelector('button[type="submit"]');
       if (btn) { btn.disabled = true; btn.textContent = "Sending\u2026"; }
