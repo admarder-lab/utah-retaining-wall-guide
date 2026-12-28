@@ -85,3 +85,57 @@
     });
   }
 })();
+
+
+// --- Redesign motion layer: slider sync, price count-up, GSAP reveals ---
+(function () {
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduced || !window.gsap) document.documentElement.classList.add("no-motion");
+
+  // Sync homepage sliders with the number inputs the calculator reads.
+  [["calc-length-range", "calc-length", "len-val"],
+   ["calc-height-range", "calc-height", "hgt-val"]].forEach(function (t) {
+    var range = document.getElementById(t[0]), num = document.getElementById(t[1]), val = document.getElementById(t[2]);
+    if (!range || !num) return;
+    range.addEventListener("input", function () {
+      num.value = range.value; if (val) val.textContent = range.value;
+      num.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    num.addEventListener("input", function () {
+      if (num.value) { range.value = num.value; if (val) val.textContent = num.value; }
+    });
+  });
+
+  // Count-up animation on the price range whenever it changes.
+  var rangeEl = document.getElementById("result-range");
+  if (rangeEl && window.gsap && !reduced) {
+    var shown = { low: 0, high: 0 }, busy = false;
+    var fmt = function (n) { return "$" + (Math.round(n / 100) * 100).toLocaleString("en-US"); };
+    new MutationObserver(function () {
+      if (busy) return;
+      var m = rangeEl.textContent.replace(/,/g, "").match(/\$(\d+)\s*–\s*\$(\d+)/);
+      if (!m) return;
+      var target = { low: +m[1], high: +m[2] };
+      if (target.low === shown.low && target.high === shown.high) return;
+      busy = true;
+      gsap.to(shown, { low: target.low, high: target.high, duration: 0.7, ease: "power3.out",
+        onUpdate: function () { rangeEl.textContent = fmt(shown.low) + " – " + fmt(shown.high); },
+        onComplete: function () { busy = false; } });
+    }).observe(rangeEl, { childList: true, characterData: true, subtree: true });
+  }
+
+  // GSAP reveals + hero parallax.
+  if (window.gsap && window.ScrollTrigger && !reduced) {
+    gsap.registerPlugin(ScrollTrigger);
+    gsap.utils.toArray(".reveal").forEach(function (el) {
+      gsap.to(el, { opacity: 1, y: 0, duration: 1.1, ease: "power3.out",
+        scrollTrigger: { trigger: el, start: "top 88%" } });
+    });
+    var heroImg = document.querySelector(".hero-photo img");
+    if (heroImg) gsap.fromTo(heroImg, { scale: 1.12 }, { scale: 1, ease: "none",
+      scrollTrigger: { trigger: heroImg, start: "top bottom", end: "bottom top", scrub: true } });
+  } else {
+    document.querySelectorAll(".reveal").forEach(function (el) { el.style.opacity = 1; el.style.transform = "none"; });
+  }
+})();
