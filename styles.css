@@ -58,6 +58,8 @@ input[type=number],input[type=text],input[type=email],input[type=tel],select,tex
 details{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px 26px;margin:14px 0}
 summary{font-family:Fraunces,Georgia,serif;font-size:21px;cursor:pointer}
 .fine{font-size:13.5px;color:var(--muted)}
+.callout{background:var(--butter-soft);border:1px solid #F0DFA4;border-radius:20px;padding:22px 26px;margin:0 0 32px;color:#444136}
+.table-wrap{overflow-x:auto}
 .site-footer{border-top:1px solid var(--line);margin-top:80px;padding:56px 0 72px}
 .disclosure{max-width:760px;color:var(--muted);font-size:14.5px}
 .footer-nav{display:flex;gap:24px;margin:26px 0;font-size:14.5px;flex-wrap:wrap}
