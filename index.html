@@ -22,22 +22,17 @@
 <body>
 <header class="site-header"><div class="wrap header-inner">
 <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span>Utah Retaining Wall <strong>Guide</strong></span></a>
-<nav class="main-nav" aria-label="Main"><a href="index.html" class=active>Home</a><a href="eagle-mountain.html">Eagle Mountain</a><a href="calculator.html">Cost Calculator</a><a href="cost-guide.html">Utah Cost Guide</a><a href="permit-guide.html">Permit Guide</a><a href="block-vs-boulder-vs-concrete-utah.html">Materials</a><a href="faq.html">FAQ</a><a href="quote.html#how-it-works">How It Works</a></nav>
+<nav class="main-nav" aria-label="Main"><a href="calculator.html">Calculator</a><a href="cost-guide.html">Cost</a><a href="permit-guide.html">Permits</a><a href="guides.html">Guides</a><a href="faq.html">FAQ</a></nav>
 <a class="btn btn-small" href="quote.html">Get a quote</a>
 </div></header>
 <main>
 <section class="hero"><div class="wrap">
-<p class="kicker reveal">Independent guide &amp; referral service</p>
+<p class="kicker reveal">Utah retaining walls</p>
 <h1 class="reveal">Turn your slope into a yard.</h1>
-<p class="lede reveal">Utah retaining walls, priced honestly.<br>Costs. Permits. One trusted local quote.</p>
+<p class="lede reveal">Costs. Permits. One local quote.</p>
 <div class="cta-row reveal"><a class="btn" href="#estimate">Estimate my wall</a><a class="btn btn-ghost" href="quote.html">Request a quote</a></div>
-</div>
-<figure class="hero-photo reveal"><img src="images/hero.webp" width="2048" height="1152" alt="Terraced stone retaining walls in a Utah mountain yard at golden hour" fetchpriority="high"><figcaption>Terraced stone, Utah light. We are a guide and referral service, not a contractor.</figcaption></figure>
-</section>
-
-<section class="section wrap" id="estimate">
-<h2 class="reveal">What will it cost?</h2>
-<p class="sub reveal">Drag. See the range. No email required.</p>
+</div><figure class="hero-photo reveal"><img src="images/hero.webp" width="2048" height="1152" alt="Terraced stone retaining walls in a Utah mountain yard at golden hour" fetchpriority="high"></figure></section>
+<section class="section wrap" id="estimate"><h2 class="reveal">What will it cost?</h2>
 <div class="calc-grid">
 <form id="calc-form" class="card calc reveal" novalidate>
 <label>Length <span class="val"><span id="len-val">40</span> ft</span>
@@ -52,20 +47,20 @@
 <option value="boulder">Boulder / natural stone ($35–$55/sq ft)</option>
 <option value="engineered">Engineered poured / CMU ($40–$75/sq ft)</option>
 </select></label>
-<label>Site access
+<label>Access
 <select id="calc-access">
-<option value="1" selected>Easy — equipment can reach the wall</option>
-<option value="1.15">Tight — small equipment / hand work (+15%)</option>
-<option value="1.3">Difficult — steep or fenced (+30%)</option>
+<option value="1" selected>Easy</option>
+<option value="1.15">Tight (+15%)</option>
+<option value="1.3">Difficult (+30%)</option>
 </select></label>
-<p class="fine">Planning estimate, not a quote. <a href="calculator.html">How the math works →</a></p>
+<p class="fine">Planning estimate, not a quote.</p>
 </form>
 <div class="card result reveal" id="calc-result" aria-live="polite">
-<h2>Your planning range</h2>
+<h2>Your range</h2>
 <p class="big" id="result-range">—</p>
 <p id="result-detail"></p>
 <p id="result-permit" class="permit-note"></p>
-<a class="btn btn-butter" href="quote.html">Get an exact on-site quote</a>
+<a class="btn btn-butter" href="quote.html">Get a quote</a>
 <form id="estimate-form" class="estimate-capture" method="post" action="https://api.web3forms.com/submit" novalidate>
 <input type="hidden" name="access_key" value="841133bb-0fd1-484f-8f91-1fb77aed8b0a">
 <input type="hidden" name="subject" value="[Utah Estimate] Email-my-estimate request">
@@ -76,58 +71,31 @@
 <input type="hidden" name="estimate_detail" value="">
 <input type="hidden" name="wall_dimensions" value="">
 <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-<label>Email me this estimate<input type="email" name="email" autocomplete="email" placeholder="you@example.com"></label>
+<label>Email estimate<input type="email" name="email" autocomplete="email" placeholder="you@example.com"></label>
 <button class="btn btn-ghost" type="submit">Email my estimate</button>
 <p class="form-error" id="estimate-error" role="alert"></p>
-<p class="fine">We'll email the range above. No partner sharing unless you request a quote.</p>
+<p class="fine">No partner sharing unless you request a quote.</p>
 </form>
-<p class="fine" id="estimate-sent" hidden>Thanks — we'll email your estimate shortly.</p>
+<p class="fine" id="estimate-sent" hidden>Thanks — estimate on its way.</p>
 
 </div>
 </div>
 </section>
-
 <section class="wrap cards">
-<article class="card butter reveal"><h3>Segmental block</h3><p class="price-tag">$45–65</p><p>per sq ft · typical ~$50. The Utah standard.</p><a href="block-vs-boulder-vs-concrete-utah.html">Compare materials →</a></article>
-<article class="card sage reveal"><h3>Boulder &amp; stone</h3><p class="price-tag">$35–55</p><p>per sq ft. Natural, terraced, timeless.</p><a href="block-vs-boulder-vs-concrete-utah.html">Compare materials →</a></article>
-<article class="card reveal"><h3>Engineered</h3><p class="price-tag">$40–75</p><p>per sq ft. Poured or CMU, built for height.</p><a href="cost-guide.html">Utah cost guide →</a></article>
+<article class="card reveal"><h3>The 4-foot rule</h3><p>Eagle Mountain: footing counts.</p><a href="permit-guide.html">Permits →</a></article>
+<article class="card reveal"><h3>Eagle Mountain</h3><p>Blank dirt? Deadline? Start here.</p><a href="eagle-mountain.html">Local guide →</a></article>
+<article class="card reveal"><h3>One partner</h3><p>No bidding wars. You pay them directly.</p><a href="quote.html#how-it-works">How it works →</a></article>
 </section>
-
-<section class="wrap cards">
-<article class="card sage reveal"><h3>The 4-foot rule</h3><p>In Eagle Mountain, a permit triggers above 4 feet measured from the bottom of the footing — and the footing counts.</p><a href="permit-guide.html">Permit guide →</a></article>
-<article class="card butter reveal"><h3>Eagle Mountain</h3><p>Blank dirt yard, landscaping deadline? Start here.</p><a href="eagle-mountain.html">Local hub →</a></article>
-<article class="card reveal"><h3>How it works</h3><p>One licensed local partner. No bidding wars. You pay the contractor directly.</p><a href="quote.html#how-it-works">The details →</a></article>
-</section>
-
-<section class="section wrap">
-<h2 class="reveal">From the guides</h2>
-<p class="sub reveal">Plain answers before you talk to anyone.</p>
-</section>
-<section class="wrap cards">
-<article class="card sage reveal"><h3>How long does a wall last in clay soil?</h3><p>Drainage and freeze-thaw decide — not the block.</p><a href="retaining-wall-lifespan-utah-clay-soil.html">Read →</a></article>
-<article class="card butter reveal"><h3>Permit for a 4-foot wall?</h3><p>In Eagle Mountain, the footing counts.</p><a href="retaining-wall-permit-4-foot-utah.html">Read →</a></article>
-<article class="card reveal"><h3>Block, boulder, or concrete?</h3><p>Height, access, and load narrow it down.</p><a href="block-vs-boulder-vs-concrete-utah.html">Read →</a></article>
-<article class="card butter reveal"><h3>Why walls lean</h3><p>Water, trapped and freezing, does the pushing.</p><a href="why-retaining-walls-lean-drainage.html">Read →</a></article>
-<article class="card sage reveal"><h3>HOA yard deadline?</h3><p>Plan the wall, permit, and landscaping in the right order.</p><a href="hoa-yard-deadlines-utah-new-builds.html">Read →</a></article>
-<article class="card reveal"><h3>All guides</h3><p>Costs, permits, materials, drainage, deadlines.</p><a href="guides.html">Browse guides →</a></article>
-</section>
-
-<section class="quote-cta wrap">
-<h2 class="reveal">Ready when<br>your yard is.</h2>
-<p class="lede reveal">One request. One licensed local partner. No obligation.</p>
-<div class="cta-row reveal"><a class="btn btn-butter" href="quote.html">Request my quote</a></div>
-</section>
+<section class="quote-cta"><h2 class="reveal">Ready when your yard is.</h2><div class="cta-row reveal"><a class="btn" href="quote.html">Request my quote</a><a class="btn btn-ghost" href="guides.html">Guides</a></div></section>
 </main>
 <div class="sticky-cta" aria-label="Quick actions"><a class="sc-price" href="calculator.html">Price my wall</a><a class="sc-quote" href="quote.html">Get a quote</a></div>
-
 <footer class="site-footer"><div class="wrap">
 <p class="disclosure"><strong>Disclosure:</strong> Utah Retaining Wall Guide is an independent guide and referral service, not a contractor. We connect homeowners with a licensed local partner contractor who provides quotes and performs any work. Estimates on this site are planning ranges, not quotes. We may be paid by the partner contractor; you pay the contractor directly.</p>
-<nav class="footer-nav" aria-label="Footer">
-<a href="guides.html">Guides</a><a href="quote.html#how-it-works">How it works</a><a href="privacy.html">Privacy</a><a href="quote.html">Request a quote</a><a href="faq.html">FAQ</a>
-</nav>
-<p class="fine">Pricing and permit information is summarized from public sources cited on each page and was last reviewed December 27, 2026. Always confirm current rules with your city building department and get an on-site quote before hiring.</p>
+<nav class="footer-nav" aria-label="Footer"><a href="guides.html">Guides</a><a href="quote.html#how-it-works">How it works</a><a href="privacy.html">Privacy</a><a href="quote.html">Request a quote</a></nav>
+<p class="fine">Reviewed December 27, 2026. Confirm rules with your city.</p>
 </div></footer>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script><script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
 <script src="app.js?v=20261228b" defer></script>
 </body>
 </html>
