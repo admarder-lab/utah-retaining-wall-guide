@@ -63,6 +63,10 @@
 
   var form = document.getElementById("quote-form");
   if (form) {
+    // NOTE: field("length") returns the collection's control COUNT (built-in
+    // property shadows the named input), which threw before preventDefault() and let
+    // junk submissions through. Always look fields up with namedItem().
+    var field = function (n) { return form.elements.namedItem(n); };
     var formStartedAt = Date.now();
     // Attribution: capture UTMs/source once per session, populate hidden fields.
     try {
@@ -70,31 +74,39 @@
       ["utm_source","utm_medium","utm_campaign","utm_term","utm_content"].forEach(function (k) {
         var v = params.get(k);
         if (v) sessionStorage.setItem(k, v);
-        if (form.elements[k]) form.elements[k].value = v || sessionStorage.getItem(k) || "";
+        if (field(k)) field(k).value = v || sessionStorage.getItem(k) || "";
       });
       if (!sessionStorage.getItem("source_page")) {
         sessionStorage.setItem("source_page", document.referrer || window.location.pathname);
       }
-      if (form.elements["source_page"]) form.elements["source_page"].value =
+      if (field("source_page")) field("source_page").value =
         params.get("source_page") || sessionStorage.getItem("source_page") || "";
-      if (form.elements["estimate_range"]) form.elements["estimate_range"].value =
+      if (field("estimate_range")) field("estimate_range").value =
         params.get("estimate_range") || params.get("estimate") || sessionStorage.getItem("calcEstimate") || "";
     } catch (err) { /* storage unavailable: fields stay blank, form still works */ }
 
     form.addEventListener("submit", function (e) {
       var err = document.getElementById("form-error");
-      var name = form.elements["name"].value.trim();
-      var phone = form.elements["phone"].value.replace(/\D/g, "");
-      var email = form.elements["email"].value.trim();
-      var city = form.elements["city"].value.trim();
-      var zip = form.elements["zip"] ? form.elements["zip"].value.trim() : "";
-      var lengthRaw = form.elements["length"].value.trim();
-      var heightRaw = form.elements["height"].value.trim();
+      try { validateQuote(e, err); } catch (ex) {
+        e.preventDefault();
+        if (err) err.textContent = "Something went wrong checking the form \u2014 please review your entries and try again.";
+      }
+    });
+    var validateQuote = function (e, err) {
+      var name = field("name").value.trim();
+      var phone = field("phone").value.replace(/\D/g, "");
+      var email = field("email").value.trim();
+      var city = field("city").value.trim();
+      var zip = field("zip") ? field("zip").value.trim() : "";
+      var lengthRaw = field("length").value.trim();
+      var heightRaw = field("height").value.trim();
       var length = parseFloat(lengthRaw), height = parseFloat(heightRaw);
-      var description = form.elements["description"].value.trim();
-      var consent = form.elements["consent"].checked;
-      var honeypot = form.elements["bot-field"].value;
-      var botcheck = form.elements["botcheck"] && form.elements["botcheck"].checked;
+      var description = field("description").value.trim();
+      var budget = field("budget_range") ? field("budget_range").value : "";
+      var photoLink = field("photo_link") ? field("photo_link").value.trim() : "";
+      var consent = field("consent").checked;
+      var honeypot = field("bot-field").value;
+      var botcheck = field("botcheck") && field("botcheck").checked;
       var problems = [];
       if (honeypot || botcheck) { e.preventDefault(); return; } // silent spam drop
       if (!name) problems.push("your name");
@@ -105,13 +117,14 @@
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) problems.push("a valid email address");
       if (!city) problems.push("your city");
       if (!/^\d{5}(-\d{4})?$/.test(zip)) problems.push("a valid ZIP code");
-      if (form.elements["preferred_contact"] && !form.elements["preferred_contact"].value) problems.push("how you prefer to be contacted");
-      if (form.elements["property_owner"] && !form.elements["property_owner"].value) problems.push("whether you own the property");
+      if (field("preferred_contact") && !field("preferred_contact").value) problems.push("how you prefer to be contacted");
+      if (field("property_owner") && !field("property_owner").value) problems.push("whether you own the property");
       if (lengthRaw && !(length >= 1 && length <= 1000)) problems.push("a wall length between 1 and 1,000 ft");
       if (heightRaw && !(height >= 1 && height <= 20)) problems.push("a wall height between 1 and 20 ft");
       if (!description && !(lengthRaw && heightRaw)) problems.push("a short project description, or your wall length and height");
-      if (!form.elements["material"].value) problems.push("a material interest (or \u201cNot sure yet\u201d)");
-      if (!form.elements["timeline"].value) problems.push("your timeline");
+      if (!field("material").value) problems.push("a material interest (or \u201cNot sure yet\u201d)");
+      if (!field("timeline").value) problems.push("your timeline");
+      if (photoLink && !/^https?:\/\/[^\s]+\.[^\s]+$/.test(photoLink)) problems.push("a valid photo link (starting with https://), or leave it blank");
       if (!consent) problems.push("consent to share your request with one partner contractor");
       if (problems.length) {
         e.preventDefault();
@@ -121,22 +134,76 @@
         if (firstBad) { firstBad.setAttribute("aria-invalid", "true"); firstBad.focus(); }
         return;
       }
+      // Lead score (see LEAD-LOG.md rubric): owner 2/permission 1, timeline 3/2/1/0,
+      // dimensions 2 (description only 1), budget >=$10k 2 / known 1, photo 1, Utah ZIP 1.
+      var score = 0;
+      var owner = field("property_owner") ? field("property_owner").value : "";
+      if (owner === "Yes") score += 2; else if (owner.indexOf("permission") > -1) score += 1;
+      var timeline = field("timeline").value;
+      if (timeline === "As soon as possible") score += 3;
+      else if (timeline.indexOf("1\u20133") > -1) score += 2;
+      else if (timeline.indexOf("3\u20136") > -1) score += 1;
+      if (lengthRaw && heightRaw) score += 2; else if (description) score += 1;
+      if (/^(10000|20000|40000)/.test(budget)) score += 2; else if (budget && budget !== "not-sure") score += 1;
+      if (photoLink) score += 1;
+      if (/^84\d{3}/.test(zip)) score += 1;
+      if (field("lead_score")) field("lead_score").value =
+        (score >= 8 ? "A" : score >= 5 ? "B" : "C") + " (" + score + "/11)";
       // Consent/lead proof + dedupe keys for the lead log.
       try {
-        if (form.elements["lead_id"]) form.elements["lead_id"].value =
+        if (field("lead_id")) field("lead_id").value =
           (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "lead-" + Date.now();
-        if (form.elements["submitted_at"]) form.elements["submitted_at"].value = new Date().toISOString();
-        if (form.elements["seconds_to_complete"]) form.elements["seconds_to_complete"].value =
+        if (field("submitted_at")) field("submitted_at").value = new Date().toISOString();
+        if (field("seconds_to_complete")) field("seconds_to_complete").value =
           String(Math.round((Date.now() - formStartedAt) / 1000));
       } catch (err2) {}
       err.textContent = "";
       var btn = form.querySelector('button[type="submit"]');
       if (btn) { btn.disabled = true; btn.textContent = "Sending\u2026"; }
       // Allow normal submission to Web3Forms.
-    });
+    };
     if (new URLSearchParams(window.location.search).get("sent") === "1") {
       form.hidden = true;
       document.getElementById("thank-you").hidden = false;
+    }
+  }
+  // Email-my-estimate capture (calculator + homepage): sends the estimate the
+  // visitor saw to the leads inbox for a follow-up email. Not a quote lead and
+  // never shared with a partner unless they separately request a quote.
+  var estimateForm = document.getElementById("estimate-form");
+  if (estimateForm) {
+    estimateForm.addEventListener("submit", function (e) {
+      var emailEl = estimateForm.elements.namedItem("email");
+      var errEl = document.getElementById("estimate-error");
+      var email = emailEl ? emailEl.value.trim() : "";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        e.preventDefault();
+        if (errEl) errEl.textContent = "Please add a valid email address.";
+        if (emailEl) emailEl.focus();
+        return;
+      }
+      var setHidden = function (n, v) {
+        var el = estimateForm.elements.namedItem(n);
+        if (el) el.value = v || "";
+      };
+      var range = document.getElementById("result-range");
+      var detail = document.getElementById("result-detail");
+      setHidden("estimate_range", range ? range.textContent.trim() : "");
+      setHidden("estimate_detail", detail ? detail.textContent.trim() : "");
+      var len = document.getElementById("calc-length");
+      var hgt = document.getElementById("calc-height");
+      var mat = document.getElementById("calc-material");
+      setHidden("wall_dimensions",
+        (len ? len.value : "?") + " ft x " + (hgt ? hgt.value : "?") + " ft, " +
+        (mat ? mat.options[mat.selectedIndex].text : ""));
+      if (errEl) errEl.textContent = "";
+      var btn = estimateForm.querySelector('button[type="submit"]');
+      if (btn) { btn.disabled = true; btn.textContent = "Sending\u2026"; }
+    });
+    if (new URLSearchParams(window.location.search).get("estimate_sent") === "1") {
+      var note = document.getElementById("estimate-sent");
+      if (note) note.hidden = false;
+      estimateForm.hidden = true;
     }
   }
 })();
