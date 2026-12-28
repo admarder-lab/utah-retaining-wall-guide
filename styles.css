@@ -68,5 +68,19 @@ summary{font-family:Fraunces,Georgia,serif;font-size:21px;cursor:pointer}
 .quote-cta h2{font-size:clamp(40px,6vw,72px);margin:0 0 18px}
 .reveal{opacity:0;transform:translateY(36px)}
 .no-motion .reveal{opacity:1;transform:none}
-@media(max-width:860px){.main-nav{display:none}.calc-grid{grid-template-columns:1fr}.header-inner{justify-content:space-between}}
+@media(max-width:860px){.calc-grid{grid-template-columns:1fr}.header-inner{flex-wrap:wrap;gap:12px 18px}.main-nav{order:3;flex-basis:100%;margin-left:0;overflow-x:auto;white-space:nowrap;padding-bottom:6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.main-nav::-webkit-scrollbar{display:none}.main-nav a{flex:0 0 auto}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none}*{transition:none!important}}
+
+/* QA fixes: form, honeypot, focus */
+.hp{position:absolute!important;left:-9999px!important;top:auto;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px}
+.form label{display:block;font-size:14.5px;font-weight:600;margin:0 0 18px}
+.form-grid label{margin-bottom:0}
+.form .consent{display:flex;gap:12px;align-items:flex-start;font-weight:400;font-size:15px;line-height:1.55;margin:22px 0 6px;cursor:pointer}
+.form .consent input{width:20px;height:20px;flex:0 0 auto;margin-top:2px;accent-color:var(--ink)}
+.form-error{color:#9B2C2C;font-weight:600;min-height:1.5em;margin:10px 0}
+.form-error:empty{margin:0;min-height:0}
+.btn[disabled]{opacity:.65;cursor:wait;transform:none}
+:focus-visible{outline:3px solid var(--butter);outline-offset:3px;border-radius:6px}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--butter);outline-offset:1px;border-color:var(--ink)}
+@media(max-width:640px){.form-grid{grid-template-columns:1fr}.card{padding:28px 22px}}

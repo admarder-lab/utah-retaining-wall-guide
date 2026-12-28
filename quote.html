@@ -10,7 +10,7 @@
 <meta property="og:description" content="Request an on-site retaining wall quote from a licensed local partner contractor. Exclusive referral — your details go to one partner, never sold to multiple buyers.">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css"><noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%232f3e33'/%3E%3Crect x='14' y='58' width='72' height='12' fill='%23d8c9a3'/%3E%3Crect x='22' y='42' width='56' height='12' fill='%23b7a67e'/%3E%3Crect x='30' y='26' width='40' height='12' fill='%2394835f'/%3E%3C/svg%3E">
 
 </head>
@@ -23,42 +23,38 @@
 <main>
 <section class="hero"><div class="wrap"><p class="kicker">Free · no obligation</p><h1>Request an on-site quote</h1><p class="lede">Tell us about the project. With your consent, we pass it to one licensed local partner contractor who will contact you to schedule an estimate. We are a referral service, not a contractor.</p></div></section>
 <section class="wrap">
-<!-- ============================================================
-     FORM WIRING PLACEHOLDER — DO NOT DEPLOY AS-IS
-     At deploy time, wire ONE of:
-       Netlify Forms: add  data-netlify="true" name="quote"  to the
-         <form> tag below, set data-endpoint="netlify", keep the
-         honeypot field named "bot-field".
-       Web3Forms: set action="https://api.web3forms.com/submit",
-         data-endpoint="web3forms", and add hidden input
-         name="access_key" with the account key.
-     Until then data-endpoint="placeholder" makes app.js show a
-     preview thank-you state without sending anything anywhere.
-     ============================================================ -->
 <form id="quote-form" class="card form" method="post" action="https://api.web3forms.com/submit" data-endpoint="web3forms" novalidate>
 <input type="hidden" name="access_key" value="841133bb-0fd1-484f-8f91-1fb77aed8b0a">
 <input type="hidden" name="subject" value="[Utah Lead] New retaining wall quote request">
 <input type="hidden" name="from_name" value="Utah Retaining Wall Guide">
 <input type="hidden" name="redirect" value="https://admarder-lab.github.io/utah-retaining-wall-guide/quote.html?sent=1">
 <input type="hidden" name="form-name" value="quote">
+<input type="hidden" name="source_page" value="">
+<input type="hidden" name="estimate_range" value="">
+<input type="hidden" name="utm_source" value="">
+<input type="hidden" name="utm_medium" value="">
+<input type="hidden" name="utm_campaign" value="">
+<input type="hidden" name="utm_term" value="">
+<input type="hidden" name="utm_content" value="">
+<input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 <p class="hp" aria-hidden="true"><label>Leave this field empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
 <div class="form-grid">
 <label>Full name *<input name="name" required autocomplete="name"></label>
 <label>Phone *<input name="phone" type="tel" required autocomplete="tel" placeholder="(801) 555-0123"></label>
 <label>Email *<input name="email" type="email" required autocomplete="email"></label>
-<label>City *<input name="city" required value="Eagle Mountain"></label>
+<label>City *<input name="city" required placeholder="e.g. Eagle Mountain" autocomplete="address-level2"></label>
 <label>Wall length (ft)<input name="length" type="number" min="1" max="1000"></label>
 <label>Wall height (ft)<input name="height" type="number" min="1" max="20" step="0.5"></label>
 <label>Material interest
-<select name="material"><option>Not sure yet</option><option>Segmental block</option><option>Boulder / natural stone</option><option>Poured concrete</option><option>Other</option></select></label>
+<select name="material" required><option value="" selected>Select…</option><option>Not sure yet</option><option>Segmental block</option><option>Boulder / natural stone</option><option>Poured concrete</option><option>Other</option></select></label>
 <label>Timeline
-<select name="timeline"><option>As soon as possible</option><option>Within 1–3 months</option><option>3–6 months</option><option>Just researching</option></select></label>
+<select name="timeline" required><option value="" selected>Select…</option><option>As soon as possible</option><option>Within 1–3 months</option><option>3–6 months</option><option>Just researching</option></select></label>
 </div>
 <label>Project description<textarea name="description" rows="4" placeholder="Slope, access, HOA deadline, existing wall, anything else that matters…"></textarea></label>
-<label class="consent"><input type="checkbox" name="consent" required> I consent to Utah Retaining Wall Guide sharing my contact and project details with one licensed local partner contractor so they can contact me about a quote. I understand this site is a referral service, not a contractor, and that the partner may pay the Guide a referral fee. *</label>
+<label class="consent"><input type="checkbox" name="consent" value="consent-v1-2026-12-28" required> I consent to Utah Retaining Wall Guide sharing my contact and project details with one licensed local partner contractor so they can contact me about a quote. I understand this site is a referral service, not a contractor, and that the partner may pay the Guide a referral fee. *</label>
 <p class="form-error" id="form-error" role="alert"></p>
 <button class="btn" type="submit">Request my on-site quote</button>
-<p class="fine">Your details go to one partner only — never sold to multiple buyers. No obligation to hire.</p>
+<p class="fine">Your details go to one partner only — never sold to multiple buyers. No obligation to hire. If the form fails to send, please try again.</p>
 </form>
 <div class="card thanks" id="thank-you" hidden>
 <h2>Thanks — request received.</h2>

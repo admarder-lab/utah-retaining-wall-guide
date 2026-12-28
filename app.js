@@ -1,9 +1,9 @@
-// Utah Retaining Wall Guide — calculator + quote form (no tracking, no endpoints wired)
+// Utah Retaining Wall Guide — calculator + quote form (Web3Forms endpoint; attribution fields only, no analytics)
 (function () {
   "use strict";
   var RATES = {
     block:      { low: 45, high: 65, typical: 50, label: "segmental block" },
-    boulder:    { low: 35, high: 55, typical: 45, label: "boulder / natural stone" },
+    boulder:    { low: 35, high: 55, typical: null, label: "boulder / natural stone" },
     engineered: { low: 40, high: 75, typical: null, label: "engineered poured / CMU" }
   };
   function fmt(n) { return "$" + (Math.round(n / 100) * 100).toLocaleString("en-US"); }
@@ -12,8 +12,15 @@
   if (calc) {
     var run = function (e) {
       if (e) e.preventDefault();
-      var length = parseFloat(document.getElementById("calc-length").value);
-      var height = parseFloat(document.getElementById("calc-height").value);
+      var lengthEl = document.getElementById("calc-length");
+      var heightEl = document.getElementById("calc-height");
+      var length = parseFloat(lengthEl.value);
+      var height = parseFloat(heightEl.value);
+      var clampNote = "";
+      if (length > 1000) { length = 1000; lengthEl.value = 1000; clampNote += " Length capped at 1,000 ft for this estimate."; }
+      if (length > 0 && length < 1) { length = 1; lengthEl.value = 1; clampNote += " Length raised to the 1 ft minimum."; }
+      if (height > 20) { height = 20; heightEl.value = 20; clampNote += " Height capped at 20 ft — taller walls need engineered design, not a web estimate."; }
+      if (height > 0 && height < 1) { height = 1; heightEl.value = 1; clampNote += " Height raised to the 1 ft minimum."; }
       var material = document.getElementById("calc-material").value;
       var access = parseFloat(document.getElementById("calc-access").value);
       var rangeEl = document.getElementById("result-range");
@@ -34,13 +41,16 @@
         "/sq ft (" + r.label + ", published Utah ranges)";
       if (access > 1) detail += " × " + access + " access allowance";
       if (r.typical) detail += ". At the typical ~$" + r.typical + "/sq ft: about " + fmt(area * r.typical * access) + ".";
-      detail += " Excludes engineering, permit fees, stairs, and landscaping restoration.";
+      detail += " Excludes engineering, permit fees, stairs, and landscaping restoration." + clampNote;
+      try { sessionStorage.setItem("calcEstimate", rangeEl.textContent); } catch (err) {}
       detailEl.textContent = detail;
-      // Eagle Mountain: permit if >4 ft from bottom of footing (footing ~2.5 ft)
-      if (height + 2.5 > 4) {
-        permitEl.textContent = "Permit check: at " + height + " ft exposed plus a typical 2.5 ft footing, this wall likely exceeds Eagle Mountain's 4-foot permit threshold — budget for engineered drawings and a permit, and confirm with the Building Department.";
+      // Eagle Mountain rule (other cities differ): permit if >4 ft from bottom of footing (footing ~2.5 ft); 6 ft cap.
+      if (height > 6) {
+        permitEl.textContent = "Permit check (Eagle Mountain rule; other cities differ): at " + height + " ft exposed this exceeds Eagle Mountain's 6-foot wall-height cap — expect terracing into shorter tiers, engineered drawings, and a permit. Confirm with your city's Building Department before planning around this height.";
+      } else if (height + 2.5 > 4) {
+        permitEl.textContent = "Permit check (Eagle Mountain rule; other cities differ): at " + height + " ft exposed plus a typical 2.5 ft footing, this wall likely exceeds Eagle Mountain's 4-foot permit threshold — budget for engineered drawings and a permit, and confirm with your city's Building Department.";
       } else {
-        permitEl.textContent = "Permit check: this height may stay under Eagle Mountain's 4-foot-from-footing threshold, but surcharge (driveway/structure above) triggers a permit at any height. Confirm with the Building Department.";
+        permitEl.textContent = "Permit check (Eagle Mountain rule; other cities differ): this height may stay under Eagle Mountain's 4-foot-from-footing threshold, but surcharge (driveway/structure above) triggers a permit at any height. Confirm with your city's Building Department.";
       }
     };
     calc.addEventListener("submit", run);
@@ -53,35 +63,59 @@
 
   var form = document.getElementById("quote-form");
   if (form) {
+    // Attribution: capture UTMs/source once per session, populate hidden fields.
+    try {
+      var params = new URLSearchParams(window.location.search);
+      ["utm_source","utm_medium","utm_campaign","utm_term","utm_content"].forEach(function (k) {
+        var v = params.get(k);
+        if (v) sessionStorage.setItem(k, v);
+        if (form.elements[k]) form.elements[k].value = v || sessionStorage.getItem(k) || "";
+      });
+      if (!sessionStorage.getItem("source_page")) {
+        sessionStorage.setItem("source_page", document.referrer || window.location.pathname);
+      }
+      if (form.elements["source_page"]) form.elements["source_page"].value =
+        params.get("source_page") || sessionStorage.getItem("source_page") || "";
+      if (form.elements["estimate_range"]) form.elements["estimate_range"].value =
+        params.get("estimate_range") || params.get("estimate") || sessionStorage.getItem("calcEstimate") || "";
+    } catch (err) { /* storage unavailable: fields stay blank, form still works */ }
+
     form.addEventListener("submit", function (e) {
       var err = document.getElementById("form-error");
       var name = form.elements["name"].value.trim();
       var phone = form.elements["phone"].value.replace(/\D/g, "");
       var email = form.elements["email"].value.trim();
       var city = form.elements["city"].value.trim();
+      var lengthRaw = form.elements["length"].value.trim();
+      var heightRaw = form.elements["height"].value.trim();
+      var length = parseFloat(lengthRaw), height = parseFloat(heightRaw);
+      var description = form.elements["description"].value.trim();
       var consent = form.elements["consent"].checked;
       var honeypot = form.elements["bot-field"].value;
+      var botcheck = form.elements["botcheck"] && form.elements["botcheck"].checked;
       var problems = [];
-      if (honeypot) { e.preventDefault(); return; } // silent spam drop
+      if (honeypot || botcheck) { e.preventDefault(); return; } // silent spam drop
       if (!name) problems.push("your name");
-      if (phone.length < 10) problems.push("a valid 10-digit phone number");
+      var phoneOk = (phone.length === 10 || (phone.length === 11 && phone.charAt(0) === "1")) &&
+        !/^(\d)\1+$/.test(phone.length === 11 ? phone.slice(1) : phone);
+      if (!phoneOk) problems.push("a valid 10-digit phone number");
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) problems.push("a valid email address");
       if (!city) problems.push("your city");
+      if (lengthRaw && !(length >= 1 && length <= 1000)) problems.push("a wall length between 1 and 1,000 ft");
+      if (heightRaw && !(height >= 1 && height <= 20)) problems.push("a wall height between 1 and 20 ft");
+      if (!description && !(lengthRaw && heightRaw)) problems.push("a short project description, or your wall length and height");
+      if (!form.elements["material"].value) problems.push("a material interest (or \u201cNot sure yet\u201d)");
+      if (!form.elements["timeline"].value) problems.push("your timeline");
       if (!consent) problems.push("consent to share your request with one partner contractor");
       if (problems.length) {
         e.preventDefault();
-        err.textContent = "Please add: " + problems.join(", ") + ".";
+        err.textContent = "Please add: " + problems.join(", ") + ". If the form fails to send, please try again.";
         return;
       }
       err.textContent = "";
-      if (form.dataset.endpoint === "placeholder") {
-        // Preview only — no endpoint wired yet (see README / form comment).
-        e.preventDefault();
-        form.hidden = true;
-        document.getElementById("thank-you").hidden = false;
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
-      // Otherwise allow normal submission to the wired endpoint.
+      var btn = form.querySelector('button[type="submit"]');
+      if (btn) { btn.disabled = true; btn.textContent = "Sending\u2026"; }
+      // Allow normal submission to Web3Forms.
     });
     if (new URLSearchParams(window.location.search).get("sent") === "1") {
       form.hidden = true;
