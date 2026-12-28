@@ -35,7 +35,11 @@
      Until then data-endpoint="placeholder" makes app.js show a
      preview thank-you state without sending anything anywhere.
      ============================================================ -->
-<form id="quote-form" class="card form" method="post" action="#" data-endpoint="placeholder" novalidate>
+<form id="quote-form" class="card form" method="post" action="https://api.web3forms.com/submit" data-endpoint="web3forms" novalidate>
+<input type="hidden" name="access_key" value="841133bb-0fd1-484f-8f91-1fb77aed8b0a">
+<input type="hidden" name="subject" value="[Utah Lead] New retaining wall quote request">
+<input type="hidden" name="from_name" value="Utah Retaining Wall Guide">
+<input type="hidden" name="redirect" value="https://admarder-lab.github.io/utah-retaining-wall-guide/quote.html?sent=1">
 <input type="hidden" name="form-name" value="quote">
 <p class="hp" aria-hidden="true"><label>Leave this field empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
 <div class="form-grid">

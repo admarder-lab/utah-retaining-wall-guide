@@ -83,6 +83,10 @@
       }
       // Otherwise allow normal submission to the wired endpoint.
     });
+    if (new URLSearchParams(window.location.search).get("sent") === "1") {
+      form.hidden = true;
+      document.getElementById("thank-you").hidden = false;
+    }
   }
 })();
 
