@@ -261,3 +261,18 @@
     document.querySelectorAll(".reveal").forEach(function (el) { el.style.opacity = 1; el.style.transform = "none"; });
   }
 })();
+
+// --- Sticky CTA: appear only after hero CTA/hero scrolls past; never on quote page ---
+(function(){
+  "use strict";
+  var bar=document.querySelector(".sticky-cta"); if(!bar) return;
+  if(/quote\.html$/.test(location.pathname)){bar.remove();return;}
+  var hero=document.querySelector(".hero");
+  function update(){
+    var past = hero ? hero.getBoundingClientRect().bottom < 80 : window.scrollY>600;
+    bar.classList.toggle("sticky-show", !!past);
+  }
+  window.addEventListener("scroll",update,{passive:true});
+  window.addEventListener("resize",update);
+  update();
+})();
