@@ -282,3 +282,10 @@ p{text-wrap:pretty}
 /* Homeowner trust reassurance Dec 29 2026 */
 .trust-line{max-width:58ch;margin:20px auto 0;color:var(--muted);font-size:16px;line-height:1.55;text-align:left;text-wrap:pretty}
 .trust-line-form{max-width:58ch;margin:16px 0 8px;font-size:14.5px}
+
+/* Quote page alignment Dec 29 2026: centered hero reassurance, form/trust edges aligned */
+.hero .trust-line{text-align:center;text-wrap:balance;max-width:52ch;margin:22px auto 0}
+#quote-form{max-width:860px;margin:0 auto}
+#thank-you{text-align:center;margin:20px auto 0}
+.trust-grid{max-width:860px}
+@media(max-width:640px){.hero .trust-line{max-width:34ch}}
