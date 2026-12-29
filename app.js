@@ -103,7 +103,7 @@
       var length = parseFloat(lengthRaw), height = parseFloat(heightRaw);
       var description = field("description").value.trim();
       var budget = field("budget_range") ? field("budget_range").value : "";
-      var photoLink = field("photo_link") ? field("photo_link").value.trim() : "";
+      var photoFile = field("attachment") && field("attachment").files && field("attachment").files[0] ? field("attachment").files[0] : null;
       var consent = field("consent").checked;
       var honeypot = field("bot-field").value;
       var botcheck = field("botcheck") && field("botcheck").checked;
@@ -124,7 +124,8 @@
       if (!description && !(lengthRaw && heightRaw)) problems.push("a short project description, or your wall length and height");
       if (!field("material").value) problems.push("a material interest (or \u201cNot sure yet\u201d)");
       if (!field("timeline").value) problems.push("your timeline");
-      if (photoLink && !/^https?:\/\/[^\s]+\.[^\s]+$/.test(photoLink)) problems.push("a valid photo link (starting with https://), or leave it blank");
+      if (photoFile && photoFile.size > 10*1024*1024) problems.push("a yard photo under 10 MB, or remove it");
+      if (photoFile && photoFile.type && photoFile.type.indexOf("image/") !== 0) problems.push("an image file for the yard photo, or remove it");
       if (!consent) problems.push("consent to share your request with one partner contractor");
       if (problems.length) {
         e.preventDefault();
@@ -145,7 +146,7 @@
       else if (timeline.indexOf("3\u20136") > -1) score += 1;
       if (lengthRaw && heightRaw) score += 2; else if (description) score += 1;
       if (/^(10000|20000|40000)/.test(budget)) score += 2; else if (budget && budget !== "not-sure") score += 1;
-      if (photoLink) score += 1;
+      if (photoFile) score += 1;
       if (/^84\d{3}/.test(zip)) score += 1;
       if (field("lead_score")) field("lead_score").value =
         (score >= 8 ? "A" : score >= 5 ? "B" : "C") + " (" + score + "/11)";
@@ -160,7 +161,13 @@
       err.textContent = "";
       var btn = form.querySelector('button[type="submit"]');
       if (btn) { btn.disabled = true; btn.textContent = "Sending\u2026"; }
-      // Allow normal submission to Web3Forms.
+      // Photo attached: Web3Forms free plan has no uploads, so route this
+      // submission to FormSubmit (free, attachment emailed, 10 MB limit).
+      // No photo: unchanged Web3Forms submission.
+      if (photoFile) {
+        form.action = "https://formsubmit.co/admarder+leads@gmail.com";
+        form.enctype = "multipart/form-data";
+      }
     };
     if (new URLSearchParams(window.location.search).get("sent") === "1") {
       form.hidden = true;
