@@ -17,10 +17,10 @@
       var length = parseFloat(lengthEl.value);
       var height = parseFloat(heightEl.value);
       var clampNote = "";
-      if (length > 1000) { length = 1000; lengthEl.value = 1000; clampNote += " Length capped at 1,000 ft for this estimate."; }
-      if (length > 0 && length < 1) { length = 1; lengthEl.value = 1; clampNote += " Length raised to the 1 ft minimum."; }
-      if (height > 20) { height = 20; heightEl.value = 20; clampNote += " Height capped at 20 ft — taller walls need engineered design, not a web estimate."; }
-      if (height > 0 && height < 1) { height = 1; heightEl.value = 1; clampNote += " Height raised to the 1 ft minimum."; }
+      if (length > 1000) { length = 1000; lengthEl.value = 1000; clampNote += " Length capped at 1,000 ft."; }
+      if (length > 0 && length < 1) { length = 1; lengthEl.value = 1; clampNote += " Length set to 1 ft minimum."; }
+      if (height > 20) { height = 20; heightEl.value = 20; clampNote += " Height capped at 20 ft."; }
+      if (height > 0 && height < 1) { height = 1; heightEl.value = 1; clampNote += " Height set to 1 ft minimum."; }
       var material = document.getElementById("calc-material").value;
       var access = parseFloat(document.getElementById("calc-access").value);
       var rangeEl = document.getElementById("result-range");
@@ -37,20 +37,19 @@
       var low = area * r.low * access;
       var high = area * r.high * access;
       rangeEl.textContent = fmt(low) + " – " + fmt(high);
-      var detail = area.toLocaleString("en-US") + " sq ft of wall face × $" + r.low + "–$" + r.high +
-        "/sq ft (" + r.label + ", published Utah ranges)";
-      if (access > 1) detail += " × " + access + " access allowance";
-      if (r.typical) detail += ". At the typical ~$" + r.typical + "/sq ft: about " + fmt(area * r.typical * access) + ".";
-      detail += " Excludes engineering, permit fees, stairs, and landscaping restoration." + clampNote;
+      var detail = area.toLocaleString("en-US") + " sq ft × $" + r.low + "–$" + r.high + "/sq ft";
+      if (access > 1) detail += " · +" + Math.round((access - 1) * 100) + "% access";
+      if (r.typical) detail += " · Typical ~" + fmt(area * r.typical * access);
+      detail += "." + clampNote;
       try { sessionStorage.setItem("calcEstimate", rangeEl.textContent); } catch (err) {}
       detailEl.textContent = detail;
       // Eagle Mountain rule (other cities differ): permit if >4 ft from bottom of footing (footing ~2.5 ft); 6 ft cap.
       if (height > 6) {
-        permitEl.textContent = "Permit check (Eagle Mountain rule; other cities differ): at " + height + " ft exposed this exceeds Eagle Mountain's 6-foot wall-height cap — expect terracing into shorter tiers, engineered drawings, and a permit. Confirm with your city's Building Department before planning around this height.";
+        permitEl.textContent = "Permit likely. Over Eagle Mountain’s 6 ft cap — confirm with your city.";
       } else if (height + 2.5 > 4) {
-        permitEl.textContent = "Permit check (Eagle Mountain rule; other cities differ): at " + height + " ft exposed plus a typical 2.5 ft footing, this wall likely exceeds Eagle Mountain's 4-foot permit threshold — budget for engineered drawings and a permit, and confirm with your city's Building Department.";
+        permitEl.textContent = "Permit likely in Eagle Mountain — footing counts. Confirm with your city.";
       } else {
-        permitEl.textContent = "Permit check (Eagle Mountain rule; other cities differ): this height may stay under Eagle Mountain's 4-foot-from-footing threshold, but surcharge (driveway/structure above) triggers a permit at any height. Confirm with your city's Building Department.";
+        permitEl.textContent = "Permit may not be needed in Eagle Mountain. Surcharge triggers one — confirm locally.";
       }
     };
     calc.addEventListener("submit", run);
