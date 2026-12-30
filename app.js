@@ -256,8 +256,8 @@
   // GSAP reveals + hero parallax.
   if (window.gsap && window.ScrollTrigger && !reduced) {
     gsap.registerPlugin(ScrollTrigger);
-    gsap.utils.toArray(".reveal").forEach(function (el) {
-      gsap.to(el, { opacity: 1, y: 0, duration: 1.1, ease: "power3.out",
+    gsap.utils.toArray(".reveal").forEach(function (el, i) {
+      gsap.to(el, { opacity: 1, y: 0, duration: 0.9, delay: (i % 3) * 0.08, ease: "power3.out",
         scrollTrigger: { trigger: el, start: "top 88%" } });
     });
     var heroImg = document.querySelector(".hero-photo img");

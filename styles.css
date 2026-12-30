@@ -400,15 +400,49 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 @media(max-width:720px){.hero-home{padding:44px 0 32px}.hero-photo-side img{height:220px}}
 @media(prefers-reduced-motion:reduce){.skip-link{transition:none}}
 
-/* Permit page accent Dec 30 2026: warm clay, subtle moments only (butter stays CTA) */
-:root{--accent:#96502E}
-.permit-page .kicker{color:var(--accent)}
-.permit-page .kicker::before{content:"";display:block;width:36px;height:3px;border-radius:99px;background:var(--accent);margin:0 auto 18px}
-.permit-page .cards .card{box-shadow:inset 0 3px 0 var(--accent)}
-.permit-page .price-tag{color:var(--accent)}
-.permit-page .flag-inner{border-left:4px solid var(--accent)}
-.permit-page .prose h2::before{content:"";display:block;width:28px;height:3px;border-radius:99px;background:var(--accent);margin-bottom:16px}
-.permit-page .prose li::marker{color:var(--accent)}
-.permit-page .prose strong{color:var(--accent)}
-.permit-page .related-card:hover .go{border-bottom-color:var(--accent)}
-.permit-page .cards .card:hover{box-shadow:inset 0 3px 0 var(--accent),var(--shadow)}
+
+/* MotionSites-inspired elevation Dec 30 2026: cinematic type/image, calm motion, no decorative lines */
+::selection{background:var(--butter-soft)}
+.site-header{background:rgba(250,246,238,.78);backdrop-filter:blur(18px) saturate(1.4)}
+.reveal{transform:translateY(24px)}
+.hero-home{padding:72px 0 56px}
+.hero-home h1{font-size:clamp(54px,5vw,76px);line-height:.98;letter-spacing:-.025em}
+.hero-home .lede{font-size:22px;line-height:1.45}
+.hero-photo-side{overflow:hidden;border-radius:32px;box-shadow:var(--shadow)}
+.hero-photo-side img{height:300px;border-radius:32px;object-position:center 58%;filter:saturate(1.05) contrast(1.03)}
+.hero-calc{border-radius:40px;padding:36px}
+.hero-calc .result{border-radius:32px}
+.preset{transition:background .25s,border-color .25s,color .25s,transform .25s cubic-bezier(.2,.8,.2,1)}
+.preset:active{transform:scale(.97)}
+.btn:active{transform:translateY(0) scale(.98)}
+.step .go,.related-card .go{display:inline-block;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+@media(hover:hover){
+  .preset:hover{border-color:var(--sage);color:var(--ink)}
+  .step:hover .go,.related-card:hover .go{transform:translateX(4px)}
+  input[type=range]::-webkit-slider-thumb{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+  input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.12)}
+  select:hover{border-color:var(--sage)}
+}
+.page-permit .hero{text-align:left;padding:88px 0 8px}
+.page-permit .hero h1{margin:0 0 20px;max-width:11ch;font-size:clamp(52px,7.5vw,92px);line-height:.98;letter-spacing:-.025em}
+.page-permit .hero .lede{margin:0;font-size:22px}
+.page-permit .cards{gap:24px;padding-top:56px;padding-bottom:8px}
+.page-permit .card{padding:44px 40px;border-radius:32px}
+.page-permit .price-tag{font-size:clamp(44px,4.5vw,60px);line-height:1;margin:0 0 20px;letter-spacing:-.02em}
+.page-permit .card h2{font-size:26px}
+.page-permit .flag-card{margin-top:24px}
+.page-permit .flag-inner{border-radius:32px;padding:48px}
+.page-permit .prose{padding-top:72px}
+.page-permit .prose h2{font-size:clamp(32px,4vw,44px);letter-spacing:-.02em}
+@media(max-width:980px){.hero-photo-side img{height:320px}}
+@media(max-width:720px){
+  .hero-home{padding:48px 0 36px}
+  .hero-photo-side{border-radius:26px}
+  .hero-photo-side img{height:230px;border-radius:26px}
+  .hero-calc{padding:22px;border-radius:32px}
+  .page-permit .hero{padding:56px 0 4px}
+  .page-permit .cards{padding-top:40px}
+  .page-permit .card{padding:34px 28px}
+  .page-permit .flag-inner{padding:34px 28px}
+}
+@media(prefers-reduced-motion:reduce){.preset,.step .go,.related-card .go{transition:none}}
