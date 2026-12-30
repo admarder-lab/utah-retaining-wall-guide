@@ -358,3 +358,13 @@ p,li{text-wrap:pretty}
 .steps-two{padding-top:64px}
 @media(max-width:980px){.hero-grid{grid-template-columns:1fr;gap:36px}.hero-home h1{max-width:12ch}}
 @media(max-width:720px){.hero-home{padding:40px 0 28px}.hero-calc{padding:20px}.hero-calc .calc-grid{gap:20px}.hero-calc-head{text-align:left}.hero-calc-head h2{text-align:left;font-size:26px}}
+
+/* Rebalance Dec 30: left copy+photo matches calculator height/weight */
+.hero-grid{grid-template-columns:minmax(340px,.95fr) minmax(540px,1.05fr);gap:64px;align-items:stretch}
+.hero-copy{display:flex;flex-direction:column;justify-content:center;padding:8px 0}
+.hero-home h1{font-size:clamp(54px,4.8vw,72px);max-width:9.5ch}
+.hero-photo-side{margin:36px 0 0;padding:0;max-width:none}
+.hero-photo-side img{height:300px;border-radius:32px}
+.hero-calc{align-self:center}
+@media(max-width:980px){.hero-copy{align-items:center;text-align:center}.hero-photo-side{width:min(640px,100%)}.hero-photo-side img{height:320px}}
+@media(max-width:720px){.hero-photo-side{margin-top:28px}.hero-photo-side img{height:230px;border-radius:26px}}
