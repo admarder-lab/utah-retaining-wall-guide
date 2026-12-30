@@ -399,3 +399,16 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 @media(max-width:980px){.hero-copy{padding-top:0;align-items:center}.hero-grid{gap:40px}}
 @media(max-width:720px){.hero-home{padding:44px 0 32px}.hero-photo-side img{height:220px}}
 @media(prefers-reduced-motion:reduce){.skip-link{transition:none}}
+
+/* Permit page accent Dec 30 2026: warm clay, subtle moments only (butter stays CTA) */
+:root{--accent:#96502E}
+.permit-page .kicker{color:var(--accent)}
+.permit-page .kicker::before{content:"";display:block;width:36px;height:3px;border-radius:99px;background:var(--accent);margin:0 auto 18px}
+.permit-page .cards .card{box-shadow:inset 0 3px 0 var(--accent)}
+.permit-page .price-tag{color:var(--accent)}
+.permit-page .flag-inner{border-left:4px solid var(--accent)}
+.permit-page .prose h2::before{content:"";display:block;width:28px;height:3px;border-radius:99px;background:var(--accent);margin-bottom:16px}
+.permit-page .prose li::marker{color:var(--accent)}
+.permit-page .prose strong{color:var(--accent)}
+.permit-page .related-card:hover .go{border-bottom-color:var(--accent)}
+.permit-page .cards .card:hover{box-shadow:inset 0 3px 0 var(--accent),var(--shadow)}
