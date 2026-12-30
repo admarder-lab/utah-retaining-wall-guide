@@ -282,3 +282,70 @@
   window.addEventListener("resize",update);
   update();
 })();
+
+// --- Growth Dec 30 2026: presets, shareable dimensions, calculator analytics ---
+(function () {
+  "use strict";
+  var length = document.getElementById("calc-length");
+  var height = document.getElementById("calc-height");
+  var material = document.getElementById("calc-material");
+  if (!length || !height || !material) return;
+  function fire(name, params) {
+    try { if (window.gtag) window.gtag("event", name, params || {}); } catch (e) {}
+  }
+  function syncPresets() {
+    document.querySelectorAll(".preset").forEach(function (btn) {
+      btn.classList.toggle("is-active", btn.dataset.length === String(length.value) && btn.dataset.height === String(height.value));
+    });
+  }
+  // Shareable/backlink-ready URLs, e.g. calculator.html?length=40&height=4&material=block
+  try {
+    var q = new URLSearchParams(window.location.search);
+    var ql = parseFloat(q.get("length")), qh = parseFloat(q.get("height")), qm = q.get("material");
+    if (ql > 0) length.value = Math.min(1000, ql);
+    if (qh > 0) height.value = Math.min(20, qh);
+    if (qm && material.querySelector('option[value="' + qm + '"]')) material.value = qm;
+    if (ql > 0 || qh > 0 || qm) {
+      [["calc-length-range", length], ["calc-height-range", height]].forEach(function (pair) {
+        var range = document.getElementById(pair[0]);
+        if (range) range.value = pair[1].value;
+      });
+      var lv = document.getElementById("len-val"), hv = document.getElementById("hgt-val");
+      if (lv) lv.textContent = length.value;
+      if (hv) hv.textContent = height.value;
+      length.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+  } catch (e) {}
+  document.querySelectorAll(".preset").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      length.value = btn.dataset.length;
+      height.value = btn.dataset.height;
+      [["calc-length-range", length], ["calc-height-range", height]].forEach(function (pair) {
+        var range = document.getElementById(pair[0]);
+        if (range) range.value = pair[1].value;
+      });
+      var lv = document.getElementById("len-val"), hv = document.getElementById("hgt-val");
+      if (lv) lv.textContent = length.value;
+      if (hv) hv.textContent = height.value;
+      length.dispatchEvent(new Event("input", { bubbles: true }));
+      syncPresets();
+      fire("calculator_preset", { wall_length: +length.value, wall_height: +height.value });
+    });
+  });
+  var started = false;
+  ["calc-length", "calc-height", "calc-material", "calc-access", "calc-length-range", "calc-height-range"].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("input", function () {
+      syncPresets();
+      if (!started) { started = true; fire("calculator_start", { page_path: window.location.pathname }); }
+    });
+  });
+  document.querySelectorAll('#calc-result a[href="quote.html"]').forEach(function (a) {
+    a.addEventListener("click", function () {
+      var range = document.getElementById("result-range");
+      fire("calculator_quote_click", { estimate_range: range ? range.textContent.trim() : "" });
+    });
+  });
+  syncPresets();
+})();
