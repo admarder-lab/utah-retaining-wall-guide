@@ -503,3 +503,8 @@ img{max-width:100%}
 .result-actions .btn{margin-top:0}
 .result .btn-share{font:inherit;font-weight:600;cursor:pointer}
 @media(max-width:720px){.result-actions{margin-top:18px}.result-actions .btn{padding:13px 20px}}
+
+/* Answer-first summaries Jan 1 2027 */
+.answer-first{max-width:62ch;margin:22px auto 0;color:var(--body-soft);font-size:17px;line-height:1.65;text-align:left;text-wrap:pretty}
+.page-permit .answer-first{margin-left:0}
+@media(max-width:720px){.answer-first{font-size:16px;margin-top:18px}}
