@@ -253,18 +253,70 @@
     }).observe(rangeEl, { childList: true, characterData: true, subtree: true });
   }
 
-  // GSAP reveals + hero parallax.
-  if (window.gsap && window.ScrollTrigger && !reduced) {
-    gsap.registerPlugin(ScrollTrigger);
-    gsap.utils.toArray(".reveal").forEach(function (el, i) {
-      gsap.to(el, { opacity: 1, y: 0, duration: 0.9, delay: (i % 3) * 0.08, ease: "power3.out",
-        scrollTrigger: { trigger: el, start: "top 88%" } });
-    });
-    var heroImg = document.querySelector(".hero-photo img");
-    if (heroImg) gsap.fromTo(heroImg, { scale: 1.12 }, { scale: 1, ease: "none",
-      scrollTrigger: { trigger: heroImg, start: "top bottom", end: "bottom top", scrub: true } });
-  } else {
-    document.querySelectorAll(".reveal").forEach(function (el) { el.style.opacity = 1; el.style.transform = "none"; });
+  // Reveals are fail-safe: CSS keeps .reveal visible by default and only
+  // hides it after this code confirms an animation path (GSAP or IO).
+  var revealEls = Array.prototype.slice.call(document.querySelectorAll(".reveal"));
+  function showReveal(el) {
+    el.classList.add("reveal-shown");
+    el.style.opacity = "1";
+    el.style.transform = "none";
+  }
+  try {
+    var hasGsap = !!(window.gsap && window.ScrollTrigger);
+    var hasIO = "IntersectionObserver" in window;
+    if (reduced || (!hasGsap && !hasIO)) {
+      document.documentElement.classList.add("no-motion");
+      revealEls.forEach(showReveal);
+    } else {
+      document.documentElement.classList.add("reveal-armed");
+      // IntersectionObserver runs regardless of GSAP, as an independent
+      // backup if the CDN tween or ScrollTrigger never fires.
+      if (hasIO) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            io.unobserve(entry.target);
+            if (!hasGsap) { showReveal(entry.target); return; }
+            // With GSAP, IO is only a delayed backup so it cannot fight
+            // the tween: if the element is still hidden after the tween
+            // should have finished, force it visible.
+            var el = entry.target;
+            setTimeout(function () {
+              var r = el.getBoundingClientRect();
+              if (r.top < window.innerHeight && r.bottom > 0 &&
+                  parseFloat(window.getComputedStyle(el).opacity) < 0.99) showReveal(el);
+            }, 1600);
+          });
+        }, { threshold: 0.08, rootMargin: "0px 0px -6% 0px" });
+        revealEls.forEach(function (el) { io.observe(el); });
+      }
+      if (hasGsap) {
+        gsap.registerPlugin(ScrollTrigger);
+        revealEls.forEach(function (el, i) {
+          gsap.fromTo(el, { opacity: 0, y: 24 },
+            { opacity: 1, y: 0, duration: 0.9, delay: (i % 3) * 0.08, ease: "power3.out",
+              overwrite: "auto", onComplete: function () { showReveal(el); },
+              scrollTrigger: { trigger: el, start: "top 92%", once: true } });
+        });
+        var heroImg = document.querySelector(".hero-photo img");
+        if (heroImg) gsap.fromTo(heroImg, { scale: 1.12 }, { scale: 1, ease: "none",
+          scrollTrigger: { trigger: heroImg, start: "top bottom", end: "bottom top", scrub: true } });
+        window.addEventListener("load", function () { ScrollTrigger.refresh(); });
+      }
+      // Hard timeout: anything in or near the viewport becomes visible,
+      // whatever the animation layer did. Below-fold items keep their
+      // scroll reveal via GSAP/IO above.
+      setTimeout(function () {
+        revealEls.forEach(function (el) {
+          var r = el.getBoundingClientRect();
+          if (r.top < window.innerHeight * 1.15 && r.bottom > 0) showReveal(el);
+        });
+      }, 2500);
+    }
+  } catch (err) {
+    document.documentElement.classList.remove("reveal-armed");
+    document.documentElement.classList.add("no-motion");
+    revealEls.forEach(showReveal);
   }
 })();
 
