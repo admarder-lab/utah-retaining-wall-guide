@@ -343,7 +343,7 @@
   var material = document.getElementById("calc-material");
   if (!length || !height || !material) return;
   function fire(name, params) {
-    try { if (window.gtag) window.gtag("event", name, params || {}); } catch (e) {}
+    try { if (window.gtag) { var p=params||{}; p.transport_type="beacon"; window.gtag("event", name, p); } } catch (e) {}
   }
   function syncPresets() {
     document.querySelectorAll(".preset").forEach(function (btn) {
@@ -353,11 +353,13 @@
   // Shareable/backlink-ready URLs, e.g. calculator.html?length=40&height=4&material=block
   try {
     var q = new URLSearchParams(window.location.search);
-    var ql = parseFloat(q.get("length")), qh = parseFloat(q.get("height")), qm = q.get("material");
+    var ql = parseFloat(q.get("length")), qh = parseFloat(q.get("height")), qm = q.get("material"), qa = q.get("access");
+    var accessEl = document.getElementById("calc-access");
     if (ql > 0) length.value = Math.min(1000, ql);
     if (qh > 0) height.value = Math.min(20, qh);
     if (qm && material.querySelector('option[value="' + qm + '"]')) material.value = qm;
-    if (ql > 0 || qh > 0 || qm) {
+    if (qa && accessEl && accessEl.querySelector('option[value="' + qa + '"]')) accessEl.value = qa;
+    if (ql > 0 || qh > 0 || qm || qa) {
       [["calc-length-range", length], ["calc-height-range", height]].forEach(function (pair) {
         var range = document.getElementById(pair[0]);
         if (range) range.value = pair[1].value;
@@ -388,9 +390,11 @@
   ["calc-length", "calc-height", "calc-material", "calc-access", "calc-length-range", "calc-height-range"].forEach(function (id) {
     var el = document.getElementById(id);
     if (!el) return;
-    el.addEventListener("input", function () {
-      syncPresets();
-      if (!started) { started = true; fire("calculator_start", { page_path: window.location.pathname }); }
+    ["input","change"].forEach(function (evt) {
+      el.addEventListener(evt, function () {
+        syncPresets();
+        if (!started) { started = true; fire("calculator_start", { page_path: window.location.pathname }); }
+      });
     });
   });
   document.querySelectorAll('#calc-result a[href="quote.html"]').forEach(function (a) {
@@ -399,5 +403,36 @@
       fire("calculator_quote_click", { estimate_range: range ? range.textContent.trim() : "" });
     });
   });
+
+  var shareBtn = document.getElementById("share-estimate");
+  if (shareBtn) {
+    shareBtn.addEventListener("click", function () {
+      var accessEl2 = document.getElementById("calc-access");
+      var url = window.location.origin + "/calculator.html?length=" + encodeURIComponent(length.value) +
+        "&height=" + encodeURIComponent(height.value) + "&material=" + encodeURIComponent(material.value) +
+        (accessEl2 && accessEl2.value !== "1" ? "&access=" + encodeURIComponent(accessEl2.value) : "");
+      var range = document.getElementById("result-range");
+      var label = shareBtn.textContent;
+      function done(method) {
+        fire("calculator_share", { method: method, estimate_range: range ? range.textContent.trim() : "" });
+        shareBtn.textContent = method === "share" ? "Shared" : "Link copied";
+        setTimeout(function () { shareBtn.textContent = label; }, 2200);
+      }
+      function fallback() {
+        var ta = document.createElement("textarea");
+        ta.value = url; ta.setAttribute("readonly",""); ta.style.position="fixed"; ta.style.opacity="0";
+        document.body.appendChild(ta); ta.select();
+        var ok=false; try { ok=document.execCommand("copy"); } catch(e) {}
+        document.body.removeChild(ta);
+        if (ok) done("copy"); else { window.prompt("Copy your estimate link:", url); done("prompt"); }
+      }
+      if (navigator.share) {
+        navigator.share({ title: "My retaining wall estimate", text: range ? range.textContent.trim() : "", url: url })
+          .then(function(){ done("share"); }).catch(function(err){ if (!err || err.name !== "AbortError") fallback(); });
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function(){ done("copy"); }).catch(fallback);
+      } else fallback();
+    });
+  }
   syncPresets();
 })();

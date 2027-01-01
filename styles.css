@@ -497,3 +497,9 @@ html,body{overflow-x:clip}
 .hero-grid>*,.calc-grid>*,.steps>*{min-width:0}
 img{max-width:100%}
 @media(max-width:980px){.hero-home .hero-calc{max-width:100%}}
+
+/* Share estimate Jan 1 2027 */
+.result-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+.result-actions .btn{margin-top:0}
+.result .btn-share{font:inherit;font-weight:600;cursor:pointer}
+@media(max-width:720px){.result-actions{margin-top:18px}.result-actions .btn{padding:13px 20px}}
