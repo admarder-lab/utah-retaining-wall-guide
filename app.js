@@ -82,6 +82,18 @@
         params.get("source_page") || sessionStorage.getItem("source_page") || "";
       if (field("estimate_range")) field("estimate_range").value =
         params.get("estimate_range") || params.get("estimate") || sessionStorage.getItem("calcEstimate") || "";
+      // Carry the calculator wall over so nobody re-enters it.
+      var qLen = parseFloat(params.get("length")), qHgt = parseFloat(params.get("height"));
+      if (qLen > 0 && field("length")) field("length").value = Math.min(1000, qLen);
+      if (qHgt > 0 && field("height")) field("height").value = Math.min(20, qHgt);
+      var matMap = { block: "Segmental block", boulder: "Boulder / natural stone", engineered: "Poured concrete" };
+      if (matMap[params.get("material")] && field("material")) field("material").value = matMap[params.get("material")];
+      var est = field("estimate_range") ? field("estimate_range").value : "";
+      var sum = document.getElementById("estimate-summary");
+      if (sum && est) {
+        sum.textContent = "Your estimate: " + est + (qLen > 0 && qHgt > 0 ? " \u00b7 " + qLen + " \u00d7 " + qHgt + " ft" : "") + " \u00b7 planning range, not a quote.";
+        sum.hidden = false;
+      }
     } catch (err) { /* storage unavailable: fields stay blank, form still works */ }
 
     form.addEventListener("submit", function (e) {
@@ -401,6 +413,10 @@
     a.addEventListener("click", function () {
       var range = document.getElementById("result-range");
       fire("calculator_quote_click", { estimate_range: range ? range.textContent.trim() : "" });
+      a.href = "quote.html?length=" + encodeURIComponent(length.value) +
+        "&height=" + encodeURIComponent(height.value) +
+        "&material=" + encodeURIComponent(material.value) +
+        "&estimate=" + encodeURIComponent(range ? range.textContent.trim() : "");
     });
   });
 
